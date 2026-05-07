@@ -1,22 +1,31 @@
 ﻿package me.camilanino.syntra.domain.model
 
 /**
- * Estados posibles de un reporte de semáforo en Syntra.
+ * Estados posibles de un reporte de semaforo en Syntra.
  *
- * Define el ciclo de vida del reporte desde su creación hasta su
- * resolución por parte de la autoridad de tránsito.
+ * Estos valores corresponden a los estados reales almacenados
+ * en Firestore (campo "status" del documento de reporte).
  */
 enum class ReportStatus {
-    PENDING,
-    IN_REVIEW,
-    RESOLVED;
+    OPERATIVO,       // El semaforo funciona correctamente (resuelto)
+    INSPECCION,      // En revision por agente de transito
+    FALLA_CRITICA;   // Reporte nuevo / pendiente / urgente
+
+    /** Devuelve el valor exacto como esta en Firestore. */
+    fun toFirestoreValue(): String = name.lowercase()
 
     companion object {
-        fun fromString(value: String?): ReportStatus = when (value?.uppercase()) {
-            "PENDING", "PENDIENTE" -> PENDING
-            "IN_REVIEW", "EN_REVISION", "EN REVISION" -> IN_REVIEW
-            "RESOLVED", "SOLUCIONADO" -> RESOLVED
-            else -> PENDING
+        fun fromFirestoreValue(value: String?): ReportStatus = when (value?.lowercase()) {
+            "operativo" -> OPERATIVO
+            "inspeccion" -> INSPECCION
+            "falla_critica" -> FALLA_CRITICA
+            else -> FALLA_CRITICA
+        }
+
+        fun fromUiLabel(label: String?): ReportStatus = when (label?.lowercase()) {
+            "operativo" -> OPERATIVO
+            "inspeccion", "inspección" -> INSPECCION
+            else -> FALLA_CRITICA
         }
     }
 }

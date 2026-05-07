@@ -10,8 +10,7 @@ import javax.inject.Inject
 /**
  * Caso de uso: cambiar el estado de un reporte.
  *
- * Solo los agentes de transito pueden cambiar el estado de un reporte.
- * Esta regla de negocio se valida aqui antes de delegar al repositorio.
+ * Solo los agentes de transito pueden cambiar el estado.
  */
 class UpdateReportStatusUseCase @Inject constructor(
     private val reportRepository: ReportRepository,
@@ -37,6 +36,6 @@ class UpdateReportStatusUseCase @Inject constructor(
             return Result.failure(SecurityException("Solo los agentes de transito pueden cambiar el estado"))
         }
 
-        return reportRepository.updateReportStatus(reportId, newStatus, agentId)
+        return reportRepository.updateReportStatus(reportId, newStatus)
     }
 }

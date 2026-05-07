@@ -10,7 +10,6 @@ import javax.inject.Inject
  * Caso de uso: eliminar un reporte.
  *
  * Solo el creador del reporte o un agente de transito pueden eliminarlo.
- * Esta regla de negocio se valida aqui antes de delegar.
  */
 class DeleteReportUseCase @Inject constructor(
     private val reportRepository: ReportRepository,
@@ -33,7 +32,7 @@ class DeleteReportUseCase @Inject constructor(
             return Result.failure(it)
         }
 
-        val isOwner = report.userId == currentUserId
+        val isOwner = report.reporterUid == currentUserId
         val isAgent = user.role == UserRole.AGENTE
 
         if (!isOwner && !isAgent) {

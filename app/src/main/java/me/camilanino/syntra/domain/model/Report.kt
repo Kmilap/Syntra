@@ -1,34 +1,38 @@
 ﻿package me.camilanino.syntra.domain.model
 
 /**
- * Reporte de un semáforo dañado o con falla.
+ * Reporte de un semaforo en Syntra.
  *
- * Es la entidad central del dominio Syntra.
+ * Es la entidad central del dominio. Sus campos coinciden con la
+ * estructura real de la coleccion "reports" en Firestore.
  *
- * @property id Identificador único del reporte (asignado por el backend).
- * @property userId ID del ciudadano que creó el reporte.
- * @property userName Nombre del reportante (denormalizado para listados).
- * @property description Descripción de la falla.
- * @property location Ubicación geográfica del semáforo.
- * @property imageUrl URL de la evidencia fotográfica (opcional).
+ * @property id Identificador unico del reporte (asignado por Firestore).
+ * @property reporterUid UID del usuario que creo el reporte.
+ * @property role Rol del reportante al momento de crear ("usuario", "agente").
  * @property status Estado actual del reporte.
- * @property assignedAgentId ID del agente que está atendiendo el caso (opcional).
- * @property createdAt Timestamp de creación (epoch millis).
- * @property updatedAt Timestamp de la última actualización (epoch millis).
+ * @property address Direccion legible del semaforo.
+ * @property description Descripcion de la falla.
+ * @property location Coordenadas geograficas (lat/lng), opcional.
+ * @property photoUrls URLs de descarga de las fotos subidas.
+ * @property photosCount Cantidad de fotos asociadas.
+ * @property createdAtMillis Timestamp de creacion (epoch millis), null si aun no asignado.
+ * @property updatedAtMillis Timestamp de la ultima actualizacion (epoch millis).
  */
 data class Report(
     val id: String,
-    val userId: String,
-    val userName: String,
+    val reporterUid: String,
+    val role: String,
+    val status: ReportStatus = ReportStatus.FALLA_CRITICA,
+    val address: String,
     val description: String,
-    val location: Location,
-    val imageUrl: String? = null,
-    val status: ReportStatus = ReportStatus.PENDING,
-    val assignedAgentId: String? = null,
-    val createdAt: Long = System.currentTimeMillis(),
-    val updatedAt: Long = System.currentTimeMillis()
+    val location: Location? = null,
+    val photoUrls: List<String> = emptyList(),
+    val photosCount: Long = 0L,
+    val createdAtMillis: Long? = null,
+    val updatedAtMillis: Long? = null
 ) {
-    val hasImage: Boolean get() = !imageUrl.isNullOrBlank()
-    val isResolved: Boolean get() = status == ReportStatus.RESOLVED
-    val isPending: Boolean get() = status == ReportStatus.PENDING
+    val hasPhotos: Boolean get() = photoUrls.isNotEmpty()
+    val isOperativo: Boolean get() = status == ReportStatus.OPERATIVO
+    val isFallaCritica: Boolean get() = status == ReportStatus.FALLA_CRITICA
+    val isInspeccion: Boolean get() = status == ReportStatus.INSPECCION
 }
