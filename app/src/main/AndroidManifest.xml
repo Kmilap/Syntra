@@ -4,9 +4,8 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.INTERNET" />
-
-
     <application
+        android:name=".SyntraApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -18,9 +17,6 @@
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="AIzaSyDXa5WiX58mev1nBbR6vi1SkpUD20gNoeM" />
-
-
-
         <activity
             android:name=".ui.screens.MainActivity"
             android:exported="true"
@@ -28,11 +24,9 @@
             android:theme="@style/Theme.Syntra">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
         <service
             android:name=".ui.screens.SyntraFirebaseMessagingService"
             android:exported="false">
@@ -41,5 +35,4 @@
             </intent-filter>
         </service>
     </application>
-
 </manifest>
