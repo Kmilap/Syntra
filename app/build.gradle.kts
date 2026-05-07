@@ -2,7 +2,9 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    id("com.google.gms.google-services")
+    alias(libs.plugins.google.gms.google.services)
+    alias(libs.plugins.hilt.android)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -38,10 +40,6 @@ android {
 
     buildFeatures { compose = true }
 
-    // IMPORTANTE: alinear el compilador de Compose con el BOM usado
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.15"
-    }
     packaging {
         resources {
             excludes += setOf("META-INF/INDEX.LIST", "META-INF/DEPENDENCIES")
@@ -50,8 +48,8 @@ android {
 }
 
 dependencies {
-    // ---------- Compose (usar SOLO BOM, sin versiones sueltas) ----------
-    implementation(platform(libs.androidx.compose.bom))  // tu versión en libs.versions.toml
+    // Compose (BOM)
+    implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
@@ -60,24 +58,31 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.compose.foundation)
     implementation("io.coil-kt:coil-compose:2.6.0")
-
-    // Si usas íconos extendidos, saca la versión suelta y usa el BOM:
     implementation("androidx.compose.material:material-icons-extended")
 
-    // DEBUG / TEST
+    // Hilt (Inyeccion de dependencias)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    implementation(libs.androidx.hilt.navigation.compose)
+
+    // Coroutines
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.coroutines.play.services)
+
+    // DEBUG / TEST Compose
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
 
-    // ---------- Firebase ----------
+    // Firebase
     implementation(platform("com.google.firebase:firebase-bom:33.5.1"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-storage")
     implementation("com.google.firebase:firebase-messaging")
 
-    // ---------- Ubicación (ok dejarlos) ----------
+    // Ubicacion
     implementation("com.google.android.gms:play-services-location:21.2.0")
     implementation("com.google.android.libraries.places:places:3.5.0")
 
@@ -89,24 +94,21 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+
+    // Maps
     implementation("com.google.android.gms:play-services-maps:18.2.0")
-    implementation("com.google.android.gms:play-services-location:21.0.1")
     implementation("com.google.maps.android:maps-compose:4.3.3")
     implementation("org.json:json:20231013")
-    // --- Retrofit y Moshi (para manejar peticiones y JSON) ---
+
+    // Retrofit + Moshi/Gson
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-moshi:2.9.0")
-// --- OkHttp (cliente HTTP con logs) ---
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+
+    // OkHttp
     implementation("com.squareup.okhttp3:okhttp:4.10.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.10.0")
-    // Retrofit y conversión con Gson
-    implementation("com.squareup.retrofit2:retrofit:2.9.0")
-    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
-    implementation("com.squareup.okhttp3:okhttp:4.9.3")
 
+    // Google Auth (FCM)
     implementation("com.google.auth:google-auth-library-oauth2-http:1.23.0")
-
-
-
 }
-
